@@ -230,7 +230,8 @@ const flip=k=>{
   open.forEach(i=>$(`[data-k="${i}"]`).classList.add('done'));open=[];found++;
   $('#win').innerHTML=found<faces.length?`<p>${found} dari ${faces.length} pasangan ketemu.</p>`:`<p><b>${esc(D.game.pesan)}</b></p><p>Selesai dalam ${moves} percobaan. Ketuk untuk lanjut.</p>`};
 
-// ---------- musik: MP3 milikmu, atau lantunan bawaan ----------
+// ---------- musik: file audio (tetap bunyi di iPhone mode senyap); lantunan buatan browser hanya cadangan ----------
+const song=D.musik?new Audio(D.musik):null;if(song){song.loop=true;song.preload='auto'}
 let ac,gain,tune,muted=false,step=0,at=0,beatId;
 const chords=[[48,64,67,71],[45,60,64,67],[41,57,60,64],[43,59,62,65]], mel=[76,0,74,71,0,72,0,67, 72,0,71,67,0,64,0,0, 69,0,72,76,0,74,0,72, 71,0,74,0,67,0,71,0];
 const note=(n,t,len,v,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);
@@ -242,7 +243,7 @@ const play=()=>{while(at<ac.currentTime+.4){const s=step%32,c=chords[s>>3];
   step++;at+=.32}};
 const music=()=>{
   if(tune||ac)return;
-  if(D.musik){tune=new Audio(D.musik);tune.loop=true;tune.play().catch(()=>{});return}
+  if(song&&!song.error){tune=song;tune.play().catch(()=>{if(tune.error){tune=null;music()}});return}
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
   ac=new A();gain=ac.createGain();gain.gain.value=.55;gain.connect(ac.destination);at=ac.currentTime+.1;play();beatId=setInterval(play,120)};
 const snd=$('#snd'),pse=$('#pse');
@@ -273,6 +274,8 @@ const begin=()=>{music();show(1)};
 let down=0;
 app.addEventListener('pointerdown',e=>{if(!e.target.closest('button')){held=true;down=performance.now()}});
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>held=false);
+// kalau HP sempat menahan musiknya, coba lagi di ketukan berikutnya
+app.addEventListener('click',()=>{if(cur&&tune?.paused)tune.play().catch(()=>{});if(ac?.state==='suspended')ac.resume()});
 app.addEventListener('contextmenu',e=>e.preventDefault());
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');

@@ -10,8 +10,8 @@ const ISI = {
   dari: `Jung`, // namamu
   tanggalJadian: `2024-12-28`, // tahun-bulan-tanggal; jumlah hari dihitung otomatis
 
-  // Kosongkan untuk memakai musik bawaan, atau taruh file MP3 di folder ini lalu tulis namanya: `lagu.mp3`
-  musik: ``,
+  // File musik latar di folder ini
+  musik: `ambience.wav`,
 
   // Pilihan sampul: bintang, panah, angin, tatap, bingkai
   lagu: [
