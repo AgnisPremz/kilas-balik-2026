@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kilas balik kita</title>
+<meta name="claude:search" content="Kilas balik setahun untuk pasangan dalam bentuk story layar penuh, mirip Spotify Wrapped. Ketuk untuk maju melihat jumlah hari bersama, lagu teratas, kuis, genre hubungan, foto, game mencocokkan kartu, surat, dan kartu rangkuman. Warna merah, merah muda, biru, dan kuning dengan piringan hitam berbentuk hati.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--red:#f5361f;--pink:#ffb5dc;--blue:#2534e8;--yel:#ffe14d;--dark:#2b0a20;--cream:#fff5e8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--red);color:var(--cream);color-scheme:light;font:500 16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;container-type:size;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+section{scrollbar-width:none;position:absolute;inset:0;overflow:hidden auto;background:var(--b);color:var(--f)}
+section{--w:min(100cqw,max(56cqh,360px));--u:calc(var(--w)/100)}
+.in{position:relative;width:var(--w);min-height:100%;margin:auto;padding:76px 24px 56px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+h1,h2,.big{font-family:Anybody,Impact,sans-serif;font-weight:900;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:calc(var(--u)*17);font-stretch:75%}
+h2{font-size:clamp(28px,calc(var(--u)*8.4),46px);font-stretch:88%}
+p{margin:0;font-size:17px;max-width:34em}
+ol{list-style:none;margin:0;padding:0}
+svg{display:block}
+.r{animation:up .7s calc(var(--i,0)*.13s) cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes up{from{opacity:0;transform:translateY(36px)}}
+@keyframes beat{0%,30%,100%{transform:scale(1)}10%{transform:scale(1.045)}20%{transform:scale(1.01)}}
+
+/* bilah atas */
+#top{position:absolute;z-index:5;top:0;left:50%;translate:-50% 0;width:min(100cqw,max(56cqh,360px));padding:12px 14px 0;color:var(--f)}
+#bars{display:flex;gap:4px}
+#bars i{flex:1;height:4px;border-radius:4px;background:color-mix(in srgb,currentColor 30%,transparent);overflow:hidden}
+#bars b{display:block;height:100%;background:currentColor;transform:scaleX(0);transform-origin:left}
+#ctl{display:flex;justify-content:flex-end}
+#ctl button{width:44px;height:44px;padding:11px;border:0;background:none;color:inherit;cursor:pointer}
+#ctl svg{width:22px;height:22px;fill:currentColor}
+button:focus-visible{outline:3px solid currentColor;outline-offset:2px;border-radius:12px}
+.btn{align-self:flex-start;min-height:54px;padding:12px 30px;border:0;border-radius:99px;background:var(--dark);color:var(--cream);font:700 18px Figtree,sans-serif;cursor:pointer}
+
+/* sampul */
+.disc{width:min(calc(var(--u)*112),58cqh);margin:calc(var(--u)*-6) calc(var(--u)*-6 - 24px) 0;align-self:center;animation:beat 1.8s infinite}
+.disc svg{width:100%;overflow:visible}
+.note{font-size:14px;opacity:.9}
+
+/* hari */
+.days{font-size:calc(var(--u)*50);font-stretch:50%;font-weight:800;line-height:.82;letter-spacing:.025em;margin-left:-.03em}
+.days.l4{font-size:calc(var(--u)*42)}.days.l5{font-size:calc(var(--u)*34)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair .big{font-size:calc(var(--u)*8.5);font-stretch:75%}
+.halo{position:absolute;z-index:-1;width:190%;left:-45%;top:50%;translate:0 -50%;pointer-events:none}
+.in{z-index:0}
+
+/* lagu */
+.songs li{display:grid;grid-template-columns:auto 60px 1fr;gap:14px;align-items:center;padding:7px 0}
+.songs .big{width:1.1em;font-size:38px;font-stretch:60%}
+.songs svg{width:60px;height:60px}
+.songs b{display:block;font-size:19px;line-height:1.2}
+.songs small{font-size:14px}
+.songs li:first-child{grid-template-columns:auto 104px 1fr}
+.songs li:first-child svg{width:104px;height:104px}
+.songs li:first-child b{font:900 clamp(24px,calc(var(--u)*7),36px)/1.05 Anybody,sans-serif;font-stretch:80%}
+
+/* kuis */
+.opts{display:grid;gap:12px}
+.opts button{min-height:68px;padding:12px 24px;border:0;border-radius:34px;background:var(--dark);color:var(--pink);text-align:left;font:800 24px/1.1 Anybody,sans-serif;cursor:pointer;transition:transform .2s}
+.opts button:disabled{cursor:default;opacity:.35}
+.opts .yes:disabled{opacity:1;background:var(--blue);color:var(--cream);transform:scale(1.03)}
+#ans{min-height:82px}
+
+/* genre */
+.gen{position:absolute;inset:0;display:flex;flex-direction:column}
+.gen .t{padding:80px 24px 20px;width:min(100cqw,max(56cqh,360px));margin:auto;margin-block:0}
+.gen li{flex:1;display:grid;place-items:center;overflow:hidden}
+.gen ol{flex:1;display:flex;flex-direction:column}
+.gen svg{width:min(100cqw,max(70cqh,420px));height:100%}
+.gen text{font:900 60px Anybody,sans-serif}
+
+/* foto */
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;width:min(100%,46cqh);align-self:center}
+figure{margin:0;background:#fff;color:var(--dark);padding:8px 8px 10px;box-shadow:5px 6px 0 #2b0a2033;rotate:var(--a)}
+figure>svg,figure>img{width:100%;aspect-ratio:.8;object-fit:cover;display:block}
+figcaption{padding-top:8px;font-weight:700;font-size:15px;line-height:1.25}
+
+/* game */
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(100%,40cqh);align-self:center}
+.mem button{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--red);cursor:pointer}
+.mem button>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mem .face{visibility:hidden}
+.mem .open .face{visibility:visible;animation:flip .25s}
+.mem .open .back{visibility:hidden}
+.mem .done{box-shadow:0 0 0 4px var(--yel)}
+@keyframes flip{from{transform:scaleX(0)}}
+#win{min-height:84px}
+
+/* surat dan kartu */
+.paper{background:var(--pink);color:var(--dark);padding:30px 26px;border-radius:4px;display:grid;gap:14px;rotate:-1.2deg}
+.paper p{font-size:18px}
+.card{background:var(--yel);color:var(--dark);border-radius:22px;overflow:hidden}
+.card header{background:var(--blue);color:var(--cream);padding:18px 20px;display:grid;grid-template-columns:1fr 86px;align-items:center;gap:12px}
+.card header .big{font-size:calc(var(--u)*9.4);font-stretch:75%}
+.card .g{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 20px}
+.card small{display:block;font-size:14px}
+.card li{font-weight:700;font-size:15px;line-height:1.35;margin-top:3px}
+.card .big.m{font-size:27px;font-stretch:80%;margin-top:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-label="Kilas balik kita">
+  <div id="top">
+    <div id="bars"></div>
+    <div id="ctl">
+      <button id="snd" aria-label="Matikan musik" hidden></button>
+      <button id="pse" aria-label="Jeda" hidden></button>
+      <button id="prv" aria-label="Sebelumnya" hidden><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></button>
+      <button id="nxt" aria-label="Berikutnya" hidden><svg viewBox="0 0 24 24"><path d="m8 3 10 9-10 9z"/></svg></button>
+    </div>
+  </div>
+</main>
+<script src="isi.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app'), D=ISI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Math.round(n).toLocaleString('id-ID');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---------- hitungan ----------
+const [y,m,d]=D.tanggalJadian.split('-').map(Number), start=new Date(y,m-1,d), now=new Date();
+const days=Math.max(0,Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-start)/864e5));
+
+// ---------- gambar ----------
+const heart=(s,cx=0,cy=0)=>{let p='';for(let i=0;i<72;i++){const t=i/72*Math.PI*2;
+  p+=(i?'L':'M')+(cx+s*16*Math.sin(t)**3).toFixed(1)+' '+(cy-s*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2)).toFixed(1)}return p+'Z'};
+const rings=(n,a,b,c1,w)=>Array.from({length:n},(_,i)=>`<path d="${heart(a+(b-a)*i/(n-1))}" fill="none" stroke="${c1}" stroke-width="${w}"/>`).join('');
+const disc=`<svg viewBox="-200 -170 400 370" aria-hidden="true">
+  <defs><clipPath id="hc"><path d="${heart(11.4)}"/></clipPath></defs>
+  <path d="${heart(11.4,10,14)}" fill="#c41f10"/><path d="${heart(11.4)}" fill="#2b0a20"/>
+  <g clip-path="url(#hc)"><path d="M-40-20-260-190-90-240zM40 20 240 60 200 230z" fill="#5b1a45"/></g>
+  ${rings(13,5.2,10.9,'#2b0a20',5)}${rings(13,5.2,10.9,'#8a3467',1)}
+  <path d="${heart(4.5)}" fill="#ffb5dc"/><path d="${heart(3.7)}" fill="none" stroke="#f5361f" stroke-width="2"/>
+  <circle r="7" cy="-4" fill="#f5361f"/></svg>`;
+// sampul lagu: ilustrasi orisinal, dipilih lewat "sampul" di isi.js
+const star=(x,y,r)=>`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}z" fill="#fff5e8"/>`;
+const art={
+  bintang:`<path d="M0 0h120v120H0z" fill="#2b0a20"/><path d="M0 62Q60 40 120 62v58H0z" fill="#5b1a45"/>
+    <path d="${heart(1.75,60,31)}" fill="none" stroke="#ffb5dc" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round"/>
+    ${[[60,20,6],[43,10,5],[77,10,5],[32,25,5],[88,25,5],[45,45,5],[75,45,5],[60,58,5]].map(s=>star(...s)).join('')}
+    ${[[12,14],[22,52],[104,12],[108,50],[14,34],[98,66],[60,8]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#ffe14d"/>`).join('')}
+        <g transform="translate(0 5)"><path d="M42 101V88q0-9 8-9t9 9v11z" fill="#ffe14d"/><circle cx="51.500" cy="73" r="6.500" fill="#ffe14d"/>
+    <path d="M60 99V85q0-10 9-10t9 10v16z" fill="#ffb5dc"/><circle cx="66.500" cy="68" r="7" fill="#ffb5dc"/></g><path d="M0 104Q60 82 120 104v16H0z" fill="#f5361f"/>`,
+  panah:`<path d="M0 0h120v120H0z" fill="#ffb5dc"/><path d="M14 92 108 26" stroke="#2b0a20" stroke-width="5"/><path d="M116 20 98 22l10 14z" fill="#2b0a20"/>
+    <path d="${heart(2.7,64,65)}" fill="#ff86c2"/><path d="${heart(2.7,60,61)}" fill="#f5361f"/><clipPath id="hp"><path d="${heart(2.7,60,61)}"/></clipPath><path d="M92 0Q104 60 48 110h72V0z" fill="#c41f10" clip-path="url(#hp)"/>
+    <path d="M28 36q6-8 14-6" stroke="#fff5e8" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M14 92 57 62" stroke="#2b0a20" stroke-width="5"/><ellipse cx="57" cy="62" rx="4" ry="9" transform="rotate(-35 57 62)" fill="#2b0a20"/>
+    <path d="m6 88 11-8 7 5-11 8zM10 101l11-8 1-8-11 8z" fill="#ffe14d"/>`,
+  angin:`<path d="M0 0h120v120H0z" fill="#ffe14d"/><circle cx="92" cy="30" r="15" fill="#fff5e8"/>
+    <path d="M0 84Q26 52 54 72q28-28 66 2v46H0z" fill="#ff8f5a"/><path d="M0 98Q44 70 120 94v26H0z" fill="#f5361f"/><path d="M0 112Q60 94 120 110v10H0z" fill="#2b0a20"/>
+    <path d="M53 71Q38 74 40 86t-14 20" stroke="#2b0a20" stroke-width="2" fill="none"/><path d="m44 72-8 1 5 8zM44 84l-9-2 3 9zM36 95l-9-4 1 9z" fill="#2534e8"/><path d="M78 36 82 62 53 71 54 45z" fill="#f5361f"/><path d="M78 36 82 62 53 71z" fill="#c41f10"/><path d="M78 36 53 71M54 45 82 62" stroke="#fff5e8" stroke-width="2"/>
+    <g fill="none" stroke="#2534e8" stroke-width="4" stroke-linecap="round"><path d="M8 28h30q12 0 12-9t-9-8q-7 1-6 7"/><path d="M6 42h34"/><path d="M66 86h32q12 0 12-9t-9-8q-6 1-5 6"/></g>`,
+  tatap:`<path d="M0 0h120v120H0z" fill="#ffb5dc"/><path d="M0 0h120v52Q90 66 60 60T0 66z" fill="#f5361f"/>
+    <path d="M16 13q14-8 28-2M76 11q14-6 28 2" stroke="#2b0a20" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="32" cy="34" rx="15" ry="11" fill="#fff5e8"/><ellipse cx="88" cy="34" rx="15" ry="11" fill="#fff5e8"/><circle cx="35" cy="38" r="7" fill="#2b0a20"/><circle cx="85" cy="38" r="7" fill="#2b0a20"/>
+    <g fill="none" stroke="#ffe14d" stroke-width="3.500"><circle cx="32" cy="34" r="19"/><circle cx="88" cy="34" r="19"/><path d="M51 32q9-6 18 0"/></g>
+    <ellipse cx="32" cy="92" rx="16" ry="12" fill="#fff5e8"/><ellipse cx="88" cy="92" rx="16" ry="12" fill="#fff5e8"/><circle cx="35" cy="87" r="8" fill="#2b0a20"/><circle cx="85" cy="87" r="8" fill="#2b0a20"/><circle cx="38" cy="84" r="2.500" fill="#fff5e8"/><circle cx="88" cy="84" r="2.500" fill="#fff5e8"/>
+    <path d="M15 91Q18 78 32 78t17 13M71 91q3-13 17-13t17 13M17 84l-7-5M23 79l-4-7M103 84l7-5M97 79l4-7" fill="none" stroke="#2b0a20" stroke-width="3.500" stroke-linecap="round"/>
+    <path d="${heart(.5,60,76)}" fill="#f5361f"/>`,
+  bingkai:`<path d="M0 0h120v120H0z" fill="#f5361f"/><path d="M28 18h74v96H28z" fill="#c41f10"/><path d="M22 10h76v98H22z" fill="#ffe14d"/><path d="M30 18h60v82H30z" fill="#e0b800"/><path d="M33 21h54v76H33z" fill="#ffb5dc"/>
+    <circle cx="60" cy="54" r="24" fill="#ff86c2"/>
+    <path d="M42 80V54q0-20 18-20t18 20v26q-18 8-36 0z" fill="#2b0a20"/><path d="M36 97q0-19 18-21h12q18 2 18 21z" fill="#2534e8"/><path d="M54 68h12v9q-6 6-12 0z" fill="#f2a98c"/><path d="M49 54q0-12 11-13 11 1 11 13 0 17-11 17T49 54z" fill="#ffc9ae"/>
+    <path d="M48 56q0-15 13-17 11 2 11 16-7-3-10-11-4 9-14 12z" fill="#2b0a20"/><path d="M54 57q2 2 4 0M63 57q2 2 4 0M57 64q3.500 3 7 0" stroke="#2b0a20" stroke-width="1.600" fill="none" stroke-linecap="round"/>
+    <path d="${heart(.38,72,88)}" fill="#ffe14d"/>`};
+const cover=(l,i)=>`<svg viewBox="0 0 120 120" aria-hidden="true">${art[l.sampul]||Object.values(art)[i%5]}</svg>`;
+const scenes=[
+  `<path d="M0 0h112v100H0z" fill="#ff8f5a"/><path d="M0 0h112v34H0z" fill="#ffb5dc"/><circle cx="66" cy="50" r="19" fill="#ffe14d"/><path d="M0 52h112v48H0z" fill="#2534e8"/><path d="M50 57h32v3H50zM55 64h22v3H55zM60 71h12v3H60z" fill="#ffe14d"/><path d="M0 84Q40 68 112 88v12H0z" fill="#f7d9a0"/><path d="M27 82V66q0-4 4-4t4 4v16zM37 82V69q0-4 4-4t4 4v13z" fill="#2b0a20"/><circle cx="31" cy="57" r="4" fill="#2b0a20"/><circle cx="41" cy="60" r="4" fill="#2b0a20"/>`,
+  `<path d="M0 0h112v100H0z" fill="#f5361f"/><path d="M0 64h112v36H0z" fill="#7a2413"/><g id="cup"><path d="M14 42h34v20q0 14-17 14T14 62z" fill="#fff5e8"/><path d="M38 42h10v20q0 12-12 14 4-6 2-34z" fill="#e8cdb8"/><path d="M14 47H8q-3 13 8 15" fill="none" stroke="#fff5e8" stroke-width="4"/><ellipse cx="31" cy="42" rx="17" ry="5" fill="#4a1a10"/></g><g transform="translate(112 5) scale(-1 1)"><path d="M14 42h34v20q0 14-17 14T14 62z" fill="#ffb5dc"/><path d="M14 47H8q-3 13 8 15" fill="none" stroke="#ffb5dc" stroke-width="4"/><ellipse cx="31" cy="42" rx="17" ry="5" fill="#4a1a10"/></g><path d="${heart(.7,56,19)}" fill="#ffe14d"/><path d="M31 34q-5-6 0-11M81 38q5-6 0-11" stroke="#fff5e8" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  `<path d="M0 0h112v100H0z" fill="#17207f"/>${Array.from({length:26},(_,i)=>`<path d="M${i*37%112} ${i*23%84}l-3 9" stroke="#8f9aff" stroke-width="1.6"/>`).join('')}<path d="M0 86h112v14H0z" fill="#0f1557"/><path d="M42 90V66q0-7 7-7t7 7v24zM57 90V70q0-7 7-7t7 7v20z" fill="#ffb5dc"/><circle cx="49" cy="52" r="6" fill="#fff5e8"/><circle cx="64" cy="56" r="6" fill="#fff5e8"/><path d="M18 46Q20 14 56 14t38 32q-6-6-12.5 0-6-6-12.5 0-6.500-6-13 0-6-6-12.500 0-6-6-13 0-6-6-13 0z" fill="#f5361f"/><path d="M56 14q32 2 38 32-6-6-12.500 0Q80 24 56 14z" fill="#b91d0c"/><path d="M56 40v36" stroke="#ffe14d" stroke-width="2.500"/>`];
+const pic=(f,i)=>f.file?`<img src="${esc(f.file)}" alt="${esc(f.teks)}" draggable="false">`:`<svg viewBox="0 0 112 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scenes[i%3]}</svg>`;
+const tilt=[-3,2.5,2,-2.5];
+const gcol=[['#ffe14d','#2b0a20'],['#f5361f','#fff5e8'],['#ffb5dc','#2b0a20'],['#2b0a20','#ffb5dc'],['#fff5e8','#2534e8']];
+
+// ---------- halaman: [latar, teks, detik, isi] (detik 0 = menunggu diketuk) ----------
+const S=[
+['--red','--cream',0,`<div class="disc">${disc}</div><h1 class="r">Kita, ${esc(D.tahun)}</h1>
+  <p class="r" style="--i:1">Untuk ${esc(D.untuk)}. Ini kilas balik setahun kita, lengkap dengan lagunya.</p>
+  <button class="btn r" id="go" style="--i:2">Putar</button>${D.contoh?'<p class="note">Sebagian angka dan cerita di sini masih isi contoh.</p>':''}`],
+['--yel','--blue',8,`<svg class="halo" viewBox="-200 -190 400 400" aria-hidden="true">${rings(7,3,12,'#ffd000',9)}</svg>
+  <h2 class="r">Kita sudah bersama selama</h2><div class="big days l${String(days).length+(days>999?1:0)-1}" id="cnt">${fmt(days)}</div>
+  <h2 class="r" style="--i:2">hari</h2>
+  <div class="pair r" style="--i:5"><div><div class="big">${fmt(days*24)}</div>jam sejak hari pertama</div><div><div class="big">${fmt(Math.floor(days/29.53))}</div>bulan purnama terlewati</div></div>`],
+['--blue','--cream',10,`<h2 class="r">Lagu yang paling sering menemani kita</h2><ol class="songs">${D.lagu.slice(0,5).map((l,i)=>
+  `<li class="r" style="--i:${i+1}"><span class="big">${i+1}</span>${cover(l,i)}<div><b>${esc(l.judul)}</b><small>${esc(l.artis)}${l.putar?`, ${fmt(l.putar)} kali`:''}</small></div></li>`).join('')}</ol>`],
+['--pink','--dark',0,`<h2 class="r">${esc(D.kuis.tanya)}</h2><div class="opts">${D.kuis.pilihan.map((o,i)=>`<button class="r" style="--i:${i+1}" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="ans" aria-live="polite"><p>Pilih satu jawaban.</p></div>`],
+['--blue','--cream',8,`GENRE`],
+['--yel','--dark',12,`<h2 class="r">Yang ingin aku putar ulang</h2><div class="pics">${D.foto.slice(0,4).map((f,i)=>`<figure class="r" style="--i:${i*2+1};--a:${tilt[i]}deg">${pic(f,i)}<figcaption>${esc(f.teks)}</figcaption></figure>`).join('')}</div>`],
+['--blue','--cream',0,`<h2 class="r">${esc(D.game.judul)}</h2><div class="mem r" style="--i:1"></div><div id="win" aria-live="polite"></div>`],
+['--pink','--dark',10,`<svg class="halo" viewBox="-200 -190 400 400" aria-hidden="true">${[12,9.8,7.6,5.4].map((s,i)=>`<path d="${heart(s)}" fill="${['#ff9fd0','#ff86c2','#ff9fd0','#ffb5dc'][i]}"/>`).join('')}</svg>
+  <p class="r">Tipe pendengar punya nama. Buatku, kamu adalah</p><h1 class="r" style="--i:3">${esc(D.kepribadian.nama)}</h1><p class="r" style="--i:6;font-size:19px">${esc(D.kepribadian.arti)}</p>`],
+['--dark','--cream',0,`<div class="paper r"><h2>${esc(D.untuk)},</h2>${D.surat.map(p=>`<p>${esc(p)}</p>`).join('')}<p><b>${esc(D.dari)}</b></p></div><p class="r" style="--i:4">Ketuk untuk kartu terakhir.</p>`],
+['--red','--cream',0,`<div class="card r"><header><div class="big">Kita, ${esc(D.tahun)}</div><svg viewBox="-200 -170 400 370" aria-hidden="true"><path d="${heart(11.4)}" fill="#ffb5dc"/>${rings(6,6,10.400,'#f5361f',5)}<path d="${heart(4)}" fill="#f5361f"/></svg></header>
+  <div class="g"><div><small>Bersama</small><div class="big m">${fmt(days)} hari</div></div><div><small>${esc(D.untuk)} adalah</small><div class="big m">${esc(D.kepribadian.nama)}</div></div>
+  <div><small>Lagu teratas</small><ol>${D.lagu.slice(0,5).map(l=>`<li>${esc(l.judul)}</li>`).join('')}</ol></div><div><small>Genre kita</small><ol>${D.genre.slice(0,5).map(g=>`<li>${esc(g)}</li>`).join('')}</ol></div></div></div>
+  <p class="r" style="--i:3">Tangkap layar kalau mau disimpan.</p><button class="btn r" id="again" style="--i:4">Putar ulang</button>`]
+];
+const genre=`<div class="gen"><h2 class="t r">Genre hubungan kita</h2><ol>${D.genre.slice(0,5).map((g,i)=>`<li class="r" style="--i:${i+1};background:${gcol[i][0]}"><svg viewBox="0 0 400 74" preserveAspectRatio="none" role="img" aria-label="${esc(g)}"><text x="14" y="58" textLength="372" lengthAdjust="spacingAndGlyphs" fill="${gcol[i][1]}">${esc(g)}</text></svg></li>`).join('')}</ol></div>`;
+app.insertAdjacentHTML('beforeend',S.map(([b,f,,h])=>`<section hidden style="--b:var(${b});--f:var(${f})">${h==='GENRE'?genre:`<div class="in">${h}</div>`}</section>`).join(''));
+$('#bars').innerHTML=S.map(()=>'<i><b></b></i>').join('');
+const secs=[...app.querySelectorAll('section')], bars=[...app.querySelectorAll('#bars b')];
+
+// ---------- game mencocokkan kartu ----------
+const faces=[...D.foto.slice(0,6).map((f,i)=>[f.teks,pic(f,i)]),...D.lagu.slice(0,6-Math.min(6,D.foto.length)).map((l,i)=>[l.judul,cover(l,i)])];
+const back=`<svg class="back" viewBox="0 0 60 60" aria-hidden="true"><path d="${heart(1.25,30,30)}" fill="#ffb5dc"/><path d="${heart(.6,30,30)}" fill="#f5361f"/></svg>`;
+let deck=[],open=[],moves=0,found=0,shut=0;
+const card=(k,on)=>{const b=$(`[data-k="${k}"]`);b.classList.toggle('open',on);b.setAttribute('aria-label',`Kartu ${k+1}, ${on?faces[deck[k]][0]:'tertutup'}`)};
+const hide=()=>{clearTimeout(shut);shut=0;open.forEach(k=>card(k,false));open=[]};
+const deal=()=>{
+  clearTimeout(shut);shut=0;open=[];moves=found=0;
+  deck=faces.flatMap((_,i)=>[i,i]);
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  $('.mem').innerHTML=deck.map((f,k)=>`<button data-k="${k}">${back}${faces[f][1].replace(/^<(svg|img)/,'<$1 class="face"')}</button>`).join('');
+  deck.forEach((_,k)=>card(k,false));
+  $('#win').innerHTML='<p>Buka dua kartu yang gambarnya sama.</p>'};
+const flip=k=>{
+  if(shut)hide(); // langsung lanjut tanpa menunggu kartu yang salah menutup
+  if($(`[data-k="${k}"]`).classList.contains('open'))return;
+  card(k,true);open.push(k);
+  if(open.length<2)return;
+  moves++;
+  if(deck[open[0]]!==deck[open[1]]){shut=setTimeout(hide,900);return}
+  open.forEach(i=>$(`[data-k="${i}"]`).classList.add('done'));open=[];found++;
+  $('#win').innerHTML=found<faces.length?`<p>${found} dari ${faces.length} pasangan ketemu.</p>`:`<p><b>${esc(D.game.pesan)}</b></p><p>Selesai dalam ${moves} percobaan. Ketuk untuk lanjut.</p>`};
+
+// ---------- musik: MP3 milikmu, atau lantunan bawaan ----------
+let ac,gain,tune,muted=false,step=0,at=0,beatId;
+const chords=[[48,64,67,71],[45,60,64,67],[41,57,60,64],[43,59,62,65]], mel=[76,0,74,71,0,72,0,67, 72,0,71,67,0,64,0,0, 69,0,72,76,0,74,0,72, 71,0,74,0,67,0,71,0];
+const note=(n,t,len,v,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g).connect(gain);o.start(t);o.stop(t+len)};
+const play=()=>{while(at<ac.currentTime+.4){const s=step%32,c=chords[s>>3];
+  if(s%8===0)c.forEach((n,i)=>note(n,at+i*.03,2.6,.09,'triangle'));
+  if(s%4===2)note(c[1+(s>>2)%3]+12,at,.7,.04);
+  if(mel[s])note(mel[s],at,1.1,.1);
+  step++;at+=.32}};
+const music=()=>{
+  if(tune||ac)return;
+  if(D.musik){tune=new Audio(D.musik);tune.loop=true;tune.play().catch(()=>{});return}
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac=new A();gain=ac.createGain();gain.gain.value=.55;gain.connect(ac.destination);at=ac.currentTime+.1;play();beatId=setInterval(play,120)};
+const snd=$('#snd'),pse=$('#pse');
+const face=()=>{
+  snd.innerHTML=`<svg viewBox="0 0 24 24"><path d="M3 8h5l6-5v18l-6-5H3z"/><path d="${muted?'m17 9 5 6m0-6-5 6':'M17 8q3 4 0 8M20 5q5 7 0 14'}" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+  snd.setAttribute('aria-label',muted?'Nyalakan musik':'Matikan musik');
+  pse.innerHTML=`<svg viewBox="0 0 24 24"><path d="${stop?'M6 3l15 9-15 9z':'M5 3h5v18H5zM14 3h5v18h-5z'}"/></svg>`;
+  pse.setAttribute('aria-label',stop?'Lanjutkan':'Jeda')};
+
+// ---------- alur ----------
+let cur=0,stop=calm,held=false,t=0,last=0;
+const show=n=>{
+  cur=Math.max(0,Math.min(S.length-1,n));t=0;
+  secs.forEach((s,i)=>s.hidden=i!==cur);
+  secs[cur].scrollTop=0;
+  if(S[cur][3].includes('class="mem'))deal();
+  bars.forEach((b,i)=>b.style.transform=`scaleX(${i<cur||(i===cur&&!S[i][2])?1:0})`);
+  $('#top').style.setProperty('--f',`var(${S[cur][1]})`);
+  document.body.style.background=`var(${S[cur][0]})`;
+  for(const id of['snd','pse','prv','nxt'])$('#'+id).hidden=!cur;
+  if(cur===1&&!calm){const t0=performance.now(),c=$('#cnt'),run=x=>{const k=Math.min(1,Math.max(0,(x-t0)/1500));c.textContent=fmt(days*(1-(1-k)**4));if(k<1&&cur===1)requestAnimationFrame(run);else c.textContent=fmt(days)};requestAnimationFrame(run)}
+};
+const loop=x=>{const dt=Math.min(1000,x-last);last=x;const len=S[cur][2]*1000;
+  if(len&&!stop&&!held){t+=dt;bars[cur].style.transform=`scaleX(${Math.min(1,t/len)})`;if(t>=len)show(cur+1)}
+  requestAnimationFrame(loop)};
+const begin=()=>{music();show(1)};
+
+let down=0;
+app.addEventListener('pointerdown',e=>{if(!e.target.closest('button')){held=true;down=performance.now()}});
+for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>held=false);
+app.addEventListener('contextmenu',e=>e.preventDefault());
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(b){
+    if(b.id==='go')begin();
+    else if(b.id==='again')show(0);
+    else if(b.id==='prv')show(cur-1);
+    else if(b.id==='nxt')show(cur+1);
+    else if(b.id==='pse'){stop=!stop;face()}
+    else if(b.id==='snd'){muted=!muted;if(tune)tune.muted=muted;if(gain)gain.gain.value=muted?0:.55;face()}
+    else if(b.dataset.k)flip(+b.dataset.k);
+    else if(b.dataset.o){const ok=+b.dataset.o===D.kuis.benar;
+      app.querySelectorAll('[data-o]').forEach(o=>{o.disabled=true;o.classList.toggle('yes',+o.dataset.o===D.kuis.benar)});
+      $('#ans').innerHTML=`<p><b>${ok?'Benar!':'Hampir. Jawabannya: '+esc(D.kuis.pilihan[D.kuis.benar])+'.'}</b> ${esc(D.kuis.jawab)}</p><p>Ketuk untuk lanjut.</p>`}
+    return}
+  if(performance.now()-down>350)return;
+  if(cur===0)return begin();
+  if(S[cur][3].includes('class="mem')&&found<faces.length)return; // salah ketuk tidak memindahkan halaman
+  const x=e.clientX/innerWidth;
+  if(x<.3)show(cur-1);
+  else if(S[cur][3].includes('data-o')&&!$('[data-o]').disabled)return;
+  else show(cur+1)});
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')cur?show(cur+1):begin();
+  else if(e.key==='ArrowLeft')show(cur-1);
+  else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();if(cur){stop=!stop;face()}else begin()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){tune?.pause();ac?.suspend()}else{tune?.play().catch(()=>{});ac?.resume()}});
+face();show(0);requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
