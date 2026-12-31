@@ -188,7 +188,7 @@ const S=[
   <h2 class="r">Kita sudah bersama selama</h2><div class="big days l${String(days).length+(days>999?1:0)-1}" id="cnt">${fmt(days)}</div>
   <h2 class="r" style="--i:2">hari</h2>
   <div class="pair r" style="--i:5"><div><div class="big">${fmt(days*24)}</div>jam sejak hari pertama</div><div><div class="big">${fmt(Math.floor(days/29.53))}</div>bulan purnama terlewati</div></div>`],
-['--blue','--cream',10,`<h2 class="r">Lagu yang paling sering menemani kita</h2><ol class="songs">${D.lagu.slice(0,5).map((l,i)=>
+['--blue','--cream',10,`<h2 class="r">Lagu yang mengingatkanku padamu sayangku</h2><ol class="songs">${D.lagu.slice(0,5).map((l,i)=>
   `<li class="r" style="--i:${i+1}"><span class="big">${i+1}</span>${cover(l,i)}<div><b>${esc(l.judul)}</b><small>${esc(l.artis)}${l.putar?`, ${fmt(l.putar)} kali`:''}</small></div></li>`).join('')}</ol>`],
 ['--pink','--dark',0,`<h2 class="r">${esc(D.kuis.tanya)}</h2><div class="opts">${D.kuis.pilihan.map((o,i)=>`<button class="r" style="--i:${i+1}" data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="ans" aria-live="polite"><p>Pilih satu jawaban.</p></div>`],
 ['--blue','--cream',8,`GENRE`],
